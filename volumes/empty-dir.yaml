@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: test-pd
+spec:
+  containers:
+    - image: nginx:alpine
+      name: test-container
+      volumeMounts:
+        - mountPath: /var/log/nginx # Mount the emptyDir volume here (/var/log/nginx)
+          name: volume 
+  volumes:
+    - name: volume
+      emptyDir: {}
+
+# This Pod uses an emptyDir volume to store Nginx logs.
+# Es persistente mientras el Pod esté en ejecución. 
+# Cuando el Pod se elimina, los datos en el volumen se pierden.

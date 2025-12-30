@@ -1,0 +1,24 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: svc-cluster-role
+rules:
+- apiGroups: [""] # "" indicates the core API group
+  resources: ["services"]
+  verbs: ["*"]  # todos los permisos (get, list, watch, create, update, patch, delete)"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+# This role binding allows "alex" to read pods in the "default" namespace.
+# You need to already have a Role named "pod-reader" in that namespace.
+kind: ClusterRoleBinding
+metadata:
+  name: cluster-svc
+subjects:
+# You can specify more than one "subject"
+- kind: Group
+  name: dev # el grupo "dev" está definido en el certificado de cada user en "openssl req -new -key alex.key -out alex.csr -subj "/CN=alex/O=dev"  (O=dev es el grupo)
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole 
+  name: svc-cluster-role 
+  apiGroup: rbac.authorization.k8s.io

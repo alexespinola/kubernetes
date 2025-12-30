@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sc-pvc
+spec:
+  # storageClassName: hostpath ### Si elimino esta linea que define el storageClassName toma el StorageClass por defecto de kubernetes (hostpath en el caso de minikube)
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 20Gi

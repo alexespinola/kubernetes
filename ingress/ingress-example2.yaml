@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ingress-deployment-2
+  labels:
+    app: front-2
+spec:
+  revisionHistoryLimit: 2
+  replicas: 3
+  selector:
+    matchLabels:
+      app: front-2
+  template:
+    metadata:
+      labels:
+        app: front-2
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:alpine
+        command: ["sh", "-c", "echo Version 2.0 desde $HOSTNAME > /usr/share/nginx/html/index.html && nginx -g 'daemon off;'"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-v2-svc
+  labels:
+    app: front-2
+spec:
+  type: ClusterIP
+  selector:
+    app: front-2
+  ports:
+    - protocol: TCP
+      port: 8001
+      targetPort: 80

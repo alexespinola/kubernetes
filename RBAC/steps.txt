@@ -1,0 +1,70 @@
+### Creta keys and sing
+
+    1. Genera la clave privada del usuario: 
+
+        openssl genrsa -out alex.key 2048
+
+    2. Crea una CSR (solicitud de firma de certificado):
+
+        openssl req -new -key alex.key -out alex.csr -subj "/CN=alex/O=dev"
+
+    3. Firma la CSR con la CA de Minikube:
+
+        sudo openssl x509 - req -in alex.csr \
+        -CA /home/alex/.minikube/ca.crt \
+        -CAkey /home/alex/.minikube/ca.key \
+        -CAcreateserrial \
+        -out alex.crt \
+        -days 500
+
+    4. Verifica el certificado:
+
+    openssl x509 -in alex.crt -noout -text
+
+
+### Crear un ambiente aislado para hacer pruebas con el certificado: 
+
+    1. Crear un contenedor de docker al que le paso el certificado de autoridad y el comando kubectl para que pueda usarlo 
+
+    docker run --rm -ti --name test_rbac --network minikube -v $PWD:/test -w /test  -v /home/alex/.minikube/ca.crt:/ca.crt -v /usr/local/bin/kubectl:/usr/bin/kubectl alpine sh 
+
+    2. Verificar cual es el server de kubernetes
+
+    kubectl config view | grep server
+
+###  Configure kubectl for user  (DENTRO del CONTENEDOR)
+
+    1. definir cual es el server de kubernetes y certificado de autoridad para el cluster
+    (en minikube)       
+    kubectl config set-cluster minikube --server=https://192.168.49.2:8443 --certificate-authority=/ca.crt
+    
+    2. Definir el certificado del usuario
+
+    kubectl config set-credentials alex --client-certificate=alex.crt --client-key=alex.key
+
+    3. Definir el contexto
+
+    kubectl config set-context alex --cluster=minikube --user=alex
+
+    4. usar el contexto del usuario
+
+    kubectl config use-context alex
+
+----------------------------------------------------------------------------------------------------------------------------------------------
+
+### Para trabajar desde mi maquina localmente sin tener que montar un contenedor de pruebas:
+
+# 1. Crear un nuevo cluster (sin sobrescribir minikube)
+kubectl config set-cluster minikube-alex --server=https://127.0.0.1:53384 --certificate-authority=/home/alex/.minikube/ca.crt
+
+# 2. Configurar las credenciales del usuario alex
+kubectl config set-credentials alex --client-certificate=/home/alex/kubernetes/RBAC/alex.crt --client-key=/home/alex/kubernetes/RBAC/alex.key
+
+# 3. Crear el contexto alex que use el nuevo cluster y el usuario alex
+kubectl config set-context alex --cluster=minikube-alex --user=alex
+
+# 4. Cambiar al contexto alex
+kubectl config use-context alex
+
+# 5. Verificar que funciona
+kubectl get pods

@@ -1,0 +1,12 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: cluster-admin-custom-alex
+subjects:
+- kind: User
+  name: alex # "name" is case sensitive
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole #this must be Role or ClusterRole
+  name: cluster-admin # Esto vincula al user alex al ClusterRole llamado "cluster-admin  (que tiene todos los permisos y ya viene definidos en k8s)"
+  apiGroup: rbac.authorization.k8s.io

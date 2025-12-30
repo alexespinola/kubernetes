@@ -1,0 +1,27 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ingress-test
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  ingressClassName: nginx
+  rules:
+  # - host: localhost
+  - http:
+      paths:
+      - path: /test
+        pathType: Prefix
+        backend:
+          service:
+            name: app-v1 # Name of the service
+            port:
+              number: 8000 # Target port of the service
+      - path: /test2
+        pathType: Prefix
+        backend:
+          service:
+            name: app-v2-svc # Name of the service
+            port:
+              number: 8001 # Target port of the service
+  
